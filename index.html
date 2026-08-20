@@ -205,9 +205,16 @@ const sampleEvents = [
 // ── UTILITIES ─────────────────────────────────────────────────
 function fmt(n){ return Number(n||0).toLocaleString(); }
 function fmtMoney(n){ return '$'+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2}); }
-function weekOfMonth(d){ const dt=new Date(d),fd=new Date(dt.getFullYear(),dt.getMonth(),1).getDay(); return Math.ceil((dt.getDate()+fd)/7); }
-function monthLabel(d){ return new Date(d).toLocaleDateString('en-US',{month:'long',year:'numeric'}); }
-function dayParts(d){ const dt=new Date(d); return {num:dt.getDate(),mon:dt.toLocaleDateString('en-US',{month:'short'})}; }
+function parseLocalDate(d){
+  if(d instanceof Date) return d;
+  const s = String(d||'').trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return new Date(Number(m[1]), Number(m[2])-1, Number(m[3]));
+  return new Date(s);
+}
+function weekOfMonth(d){ const dt=parseLocalDate(d),fd=new Date(dt.getFullYear(),dt.getMonth(),1).getDay(); return Math.ceil((dt.getDate()+fd)/7); }
+function monthLabel(d){ return parseLocalDate(d).toLocaleDateString('en-US',{month:'long',year:'numeric'}); }
+function dayParts(d){ const dt=parseLocalDate(d); return {num:dt.getDate(),mon:dt.toLocaleDateString('en-US',{month:'short'})}; }
 function setStatus(type,label){ document.getElementById('statusPill').innerHTML=`<span class="status-pill ${type}"><span class="dot"></span>${label}</span>`; }
 function timeNow(){ return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); }
 function openSheet(){ SHEET_URL?window.open(SHEET_URL,'_blank'):alert('Set SHEET_URL in config.'); }
